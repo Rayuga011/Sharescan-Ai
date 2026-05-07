@@ -1,0 +1,6 @@
+{
+  "name": "SafeScan AI",
+  "description": "A security-focused utility app that scans QR codes, URLs, and text to detect scams, phishing, and malicious links.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["QR Scanning", "AI Scam Detection", "URL Analysis"]
+}

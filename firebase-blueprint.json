@@ -1,0 +1,40 @@
+{
+  "entities": {
+    "Scan": {
+      "title": "Scan",
+      "description": "A record of a scanned QR code, URL, or text.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "UID of the user who performed the scan." },
+        "type": { "type": "string", "enum": ["qr", "url", "text"], "description": "Type of content scanned." },
+        "content": { "type": "string", "description": "The raw content of the scan." },
+        "riskLevel": { "type": "string", "enum": ["safe", "suspicious", "dangerous"], "description": "Risk assessment level." },
+        "score": { "type": "number", "description": "Risk score from 0-100." },
+        "explanation": { "type": "string", "description": "AI generated explanation." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp of the scan." }
+      },
+      "required": ["userId", "type", "content", "riskLevel", "score", "explanation", "createdAt"]
+    },
+    "UserReport": {
+      "title": "User Report",
+      "description": "Community reports for malicious links.",
+      "type": "object",
+      "properties": {
+        "url": { "type": "string", "description": "Normalized URL reported." },
+        "reportCount": { "type": "number", "description": "Number of times reported." },
+        "lastReported": { "type": "string", "format": "date-time", "description": "Last time this was reported." }
+      },
+      "required": ["url", "reportCount", "lastReported"]
+    }
+  },
+  "firestore": {
+    "scans/{scanId}": {
+      "schema": "Scan",
+      "description": "User scan history."
+    },
+    "reports/{reportId}": {
+      "schema": "UserReport",
+      "description": "Global community reports."
+    }
+  }
+}

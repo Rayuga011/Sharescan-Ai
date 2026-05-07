@@ -1,0 +1,47 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+       return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\\\-]+$');
+    }
+
+    function isValidScan(data) {
+      return data.keys().hasAll(['userId', 'type', 'content', 'riskLevel', 'score', 'explanation', 'createdAt'])
+        && data.keys().size() == 7
+        && data.userId == request.auth.uid
+        && data.type in ['qr', 'url', 'text']
+        && data.riskLevel in ['safe', 'suspicious', 'dangerous']
+        && data.score is number && data.score >= 0 && data.score <= 100
+        && data.content is string && data.content.size() <= 2048
+        && data.explanation is string && data.explanation.size() <= 1024
+        && data.createdAt == request.time;
+    }
+
+    match /scans/{scanId} {
+      allow create: if isSignedIn() && isValidScan(request.resource.data);
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    match /reports/{reportId} {
+      allow read: if isSignedIn();
+      // Only system or strict logic should update reports? 
+      // For MVP, let's allow users to increment report count if they found a scan dangerous.
+      // But we will skip full community reports implementation as per MVP scope.
+    }
+  }
+}
